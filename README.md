@@ -36,8 +36,8 @@ Sony ILCE-7C (α7C, **FW 2.00**) 的 SMOD v2 mod：通过小米互传的
 4. 浮窗出现后按 OK 确认发送；手机若弹接收确认，按接受。
 5. 文件保存到手机 `/sdcard/Download/MiShare/`。
 
-文件：`A7C MiShare.mod` — 34788 bytes  
-SHA-256：`71969f8d4fc6ca4eb35963c61d19bbcd33fd943de08631849e201bfb4cad0aac`
+文件：`A7C MiShare.mod` — 35060 bytes  
+SHA-256：`e8bc424123fb3529959addf281087d59809e8d1f61f38e60e9ac305bc32e14a5`
 
 ## Verified
 
@@ -46,7 +46,9 @@ SHA-256：`71969f8d4fc6ca4eb35963c61d19bbcd33fd943de08631849e201bfb4cad0aac`
 - 完整日志：`STAGE2A SERVICE OK` → `fsys open rc=0` → `PHOTO FSYS OK` →
   `STREAM complete ACK` → `RECEIPT accepted serial=2` →
   `STAGE2B SEND SUCCESS`。
-- ON/OFF 开关切换已验证。
+- v1.0.0 的 ON、OFF 开关已验证。
+- v1.0.1 修复 ON→OFF→ON 重启：OFF 时销毁 label / panel / ticker / layer，
+  再 ON 时从 core 清空后的 BSS 重新创建全部 UI；ON→OFF→ON 再次实测通过。
 
 ## Notes and limitations
 

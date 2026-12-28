@@ -2152,6 +2152,33 @@ void a7c_mishare_on(int on)
     log_str("MiShare service ready\n");
 }
 
+static void ui_destroy_layer_id(void *sys, u32 id)
+{
+    if (!sys || !id) return;
+    if (((void *(*)(void *, const u32 *))uj(0x61e791u))(sys, &id))
+        ((void (*)(void *, const u32 *))uj(0x61e7afu))(sys, &id);
+}
+
+static void ui_teardown(void)
+{
+    struct UiState *u = UI;
+    if (!u->attached) return;
+    if (u->layer) ((void (*)(void *, int))uj(0x61ae6fu))(u->layer, 0);
+    if (u->ticker_layer) ((void (*)(void *, int))uj(0x61ae6fu))(u->ticker_layer, 0);
+    ((void (*)(void *, int))uj(0x632691u))(u->ticker_buf, 0);
+    ((void (*)(void *))uj(0x3e94d9u))(u->hint_buf);
+    ((void (*)(void *))uj(0x3e94d9u))(u->title_buf);
+    ((void (*)(void *))uj(0x435f69u))(u->panel_buf);
+    if (u->orig_ticker_vptr) *(u32 *)(void *)u->ticker_buf = u->orig_ticker_vptr;
+    ((void (*)(void *))uj(0x6192a9u))(u->ticker_buf);
+    ui_destroy_layer_id(u->system, u->layer_id);
+    ui_destroy_layer_id(u->system, u->ticker_layer_id);
+    u->attached = 0;
+    u->layer = 0;
+    u->ticker_layer = 0;
+    u->orig_ticker_vptr = 0;
+}
+
 __attribute__((visibility("hidden")))
 void a7c_mishare_off(int off)
 {
@@ -2165,10 +2192,7 @@ void a7c_mishare_off(int off)
     ST->ui_cancel = 0;
     ST->swallow_release = 0;
     ST->replay_guard = 0;
-    if (UI->attached) {
-        ((void (*)(void *, int))uj(0x632691u))(UI->ticker_buf, 0);
-        ((void (*)(void *, int))uj(0x61ae6fu))(UI->ticker_layer, 0);
-    }
+    ui_teardown();
     log_str("MiShare service off\n");
     ST->started = 0;
 }
