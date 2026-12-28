@@ -1,0 +1,5 @@
+build/
+out/
+.zig-cache/
+tmp/
+__pycache__/
