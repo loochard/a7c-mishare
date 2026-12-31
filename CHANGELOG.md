@@ -29,7 +29,7 @@
   no absolute hook/string literals in `.text`.
 - **Do NOT put the legacy standalone `A7C NFC WiFi Direct.mod` in `mods/` together with this module.**
 - Artifact: `A7C MiShare.mod`, 37700 bytes, SHA-256
-  `6c7f6f7301db9fd61943f9e34ca5c9d4f4460225eefa4643fb569657b7d1464`.
+  `6c7f6f7301db9fd61943f9e34ca5c9d4f4460225eefea4643fb569657b7d1464`.
 
 
 ## v1.0.1 — 2026-12-29

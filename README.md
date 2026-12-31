@@ -106,7 +106,7 @@ python build.py
 
 - 文件名：`A7C MiShare.mod`（SMOD 内部名称 `A7C MiShare`）
 - 大小：`37700` bytes
-- SHA-256：`6c7f6f7301db9fd61943f9e34ca5c9d4f4460225eefa4643fb569657b7d1464`
+- SHA-256：`6c7f6f7301db9fd61943f9e34ca5c9d4f4460225eefea4643fb569657b7d1464`
 - 其它文件哈希见 `CHECKSUMS.txt`。
 
 ## License / credits
