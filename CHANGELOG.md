@@ -28,6 +28,7 @@
 - Host-side unit test for WSC NDEF + Type 3 attribute block checksum passed; ELF has no unexpected relocations and
   no absolute hook/string literals in `.text`.
 - **Do NOT put the legacy standalone `A7C NFC WiFi Direct.mod` in `mods/` together with this module.**
+- Usage prerequisite: enable **Control with Smartphone（使用智能手机控制）** and turn **Always Connected（始终连接）** ON on the camera so its Wi-Fi hotspot stays up.
 - Artifact: `A7C MiShare.mod`, 37700 bytes, SHA-256
   `6c7f6f7301db9fd61943f9e34ca5c9d4f4460225eefea4643fb569657b7d1464`.
 
