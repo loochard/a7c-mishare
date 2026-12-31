@@ -155,6 +155,15 @@ struct State {
     char cur_path[160];
     int cur_valid;
     char send_path[160];
+    /* Integrated NFC WSC state (fields appended only, preserving existing offsets) */
+    u32 nfc_installed;
+    u32 nfc_base;
+    u32 nfc_saved_got;
+    u32 nfc_hook_calls;
+    u32 nfc_rewrite_ok;
+    u32 nfc_last_fail;
+    int nfc_logfd_sd;
+    int nfc_logfd_tmp;
 };
 
 extern u32 lyra_bss_addr(void);
@@ -495,11 +504,47 @@ static void log_hex(const char *label, const u8 *d, int n)
     log_write(b, i);
 }
 
+/* v1.0.2: prefer Wi-Fi Direct P2P / camera hotspot interface (p2p* or 192.168.49.*),
+ * else wlan* (SoftAP on wlan0 or home Wi-Fi STA), then legacy route-based fallback.
+ * Logs every AF_INET interface IP so hotspot topology can be verified from lyra.log. */
 static u32 get_local_ip(void)
 {
     struct sockaddr_in a;
     unsigned int alen = 16;
-    int fd = ST->socket_(2, 2, 0);
+    int fd;
+    u32 best_p2p = 0, best_wlan = 0;
+    void *list = 0;
+    int (*gif)(void **) = (int (*)(void **))ST->ds(0, "getifaddrs");
+    void (*fif)(void *) = (void (*)(void *))ST->ds(0, "freeifaddrs");
+
+    if (gif && fif && gif(&list) == 0 && list) {
+        char *ifa = (char *)list;
+        int guard = 0;
+        while (ifa && guard++ < 64) {
+            char *nm = *(char **)(ifa + 4);
+            char *sa = *(char **)(ifa + 12);
+            if (sa && *(u16 *)sa == 2) {
+                u32 ip = *(u32 *)(sa + 4);
+                const u8 *p = (const u8 *)&ip;
+                log_ip(nm ? nm : "if", ip);
+                if (ip != 0 && p[0] != 127) {
+                    if (nm && nm[0] == 'p' && nm[1] == '2' && nm[2] == 'p') {
+                        if (!best_p2p) best_p2p = ip;
+                    } else if (p[0] == 192 && p[1] == 168 && p[2] == 49) {
+                        if (!best_p2p) best_p2p = ip;
+                    } else if (nm && nm[0] == 'w' && nm[1] == 'l' && nm[2] == 'a' && nm[3] == 'n') {
+                        if (!best_wlan) best_wlan = ip;
+                    }
+                }
+            }
+            ifa = *(char **)ifa;
+        }
+        fif(list);
+    }
+    if (best_p2p) { ST->localip = best_p2p; log_str("localip pick=p2p/go\n"); return ST->localip; }
+    if (best_wlan) { ST->localip = best_wlan; log_str("localip pick=wlan\n"); return ST->localip; }
+
+    fd = ST->socket_(2, 2, 0);
     if (fd < 0) return 0;
     memset(&a, 0, sizeof(a));
     a.sin_family = 2;
@@ -514,8 +559,15 @@ static u32 get_local_ip(void)
         memcpy(ifr, "wlan0", 5);
         if (ST->ioctl_(fd, 0x8915u, ifr) == 0)
             ST->localip = *(u32 *)(ifr + 20);
+        if (!ST->localip) {
+            memset(ifr, 0, sizeof(ifr));
+            memcpy(ifr, "p2p0", 5);
+            if (ST->ioctl_(fd, 0x8915u, ifr) == 0)
+                ST->localip = *(u32 *)(ifr + 20);
+        }
     }
     sys3(6, fd, 0, 0);
+    log_str("localip pick=fallback\n");
     return ST->localip;
 }
 
@@ -2112,10 +2164,13 @@ int a7c_event_hook(void *mgr, void *ev, u32 notify)
     return 0;
 }
 
+#include "nfc_part.h"
+
 __attribute__((visibility("hidden")))
 void a7c_mishare_on(int on)
 {
     if (!on) return;
+    nfc_wsc_install();
     if (ST->started) return;
     ST->started = 1;
     if (ST->logfd <= 0) {
@@ -2182,6 +2237,7 @@ static void ui_teardown(void)
 __attribute__((visibility("hidden")))
 void a7c_mishare_off(int off)
 {
+    nfc_wsc_uninstall();
     (void)off;
     if (!ST->started) return;
     if (ST->ui_visible) ui_show(0);

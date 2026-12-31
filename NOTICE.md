@@ -37,3 +37,12 @@ trampolines are used.
 
 This is an independent community research project. It is not affiliated
 with, endorsed by, or supported by Sony or Xiaomi.
+
+## NFC WSC implementation (v1.1.0)
+
+`src/nfc_part.h` and the integration changes are independent code written for this
+project, released under the same **GPL-2.0-only** license. Only protocol facts
+(WFA WSC attribute IDs / NDEF MIME type, Android Open Source Project's
+`NfcWifiProtectedSetup` TLV semantics) and ABI / binary layout offsets observed in
+Sony FW 2.00 `libInfraNfc.so` and HyperOS system `Nfc_st` analysis are used. No Sony
+or Xiaomi proprietary binaries, decompiled code, or extracted APKs are included.
